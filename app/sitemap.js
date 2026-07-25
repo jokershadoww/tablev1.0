@@ -1,0 +1,15 @@
+import { getSiteUrl } from "@/lib/site";
+
+export default function sitemap() {
+  const siteUrl = getSiteUrl();
+  const now = new Date();
+
+  return [
+    {
+      url: siteUrl,
+      lastModified: now,
+      changeFrequency: "hourly",
+      priority: 1,
+    },
+  ];
+}

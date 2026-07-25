@@ -1,0 +1,163 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================================
+    // دوال مساعدة
+    // ==========================================================
+
+    function isSignedIn() {
+      return request.auth != null
+    }
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid)
+    }
+
+    function userProfile() {
+      return isSignedIn()
+        ? (exists(userPath()) ? get(userPath()).data : {})
+        : {}
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && (userProfile() is map)
+        && ('role' in userProfile())
+        && userProfile().role == 'admin'
+    }
+
+    function isSupervisor() {
+      return isSignedIn()
+        && (userProfile() is map)
+        && ('role' in userProfile())
+        && userProfile().role == 'supervisor'
+    }
+
+    function isKingdom() {
+      return isSignedIn()
+        && (userProfile() is map)
+        && ('role' in userProfile())
+        && userProfile().role == 'kingdom'
+    }
+
+    function myServerId() {
+      return (userProfile() is map && 'serverId' in userProfile())
+        ? userProfile().serverId
+        : ''
+    }
+
+    function myKingdomId() {
+      return (userProfile() is map && 'kingdomId' in userProfile())
+        ? userProfile().kingdomId
+        : ''
+    }
+
+    // ---- دوال خاصة بمستند المباراة ----
+
+    function dataServerId() {
+      return ((request.resource.data is map) && ('serverId' in request.resource.data))
+        ? request.resource.data.serverId
+        : ((resource != null && resource.data is map && 'serverId' in resource.data)
+          ? resource.data.serverId
+          : '')
+    }
+
+    function dataKingdomId() {
+      return ((request.resource.data is map) && ('kingdomId' in request.resource.data))
+        ? request.resource.data.kingdomId
+        : ((resource != null && resource.data is map && 'kingdomId' in resource.data)
+          ? resource.data.kingdomId
+          : '')
+    }
+
+    function currentEditCount() {
+      return (resource != null
+        && resource.data is map
+        && 'supervisorEditCount' in resource.data
+        && resource.data.supervisorEditCount is int)
+          ? resource.data.supervisorEditCount
+          : 0
+    }
+
+    function incomingEditCount() {
+      return ((request.resource.data is map)
+        && ('supervisorEditCount' in request.resource.data)
+        && request.resource.data.supervisorEditCount is int)
+          ? request.resource.data.supervisorEditCount
+          : currentEditCount()
+    }
+
+    // ==========================================================
+    // السيرفرات و المماليك و الجولات و قواعد النقاط
+    // ==========================================================
+
+    match /servers/{id} {
+      allow read: if true
+      allow write: if isAdmin()
+    }
+
+    match /kingdoms/{id} {
+      allow read: if true
+      allow write: if isAdmin()
+    }
+
+    match /rounds/{id} {
+      allow read: if true
+      allow write: if isAdmin()
+    }
+
+    match /pointsRules/{id} {
+      allow read: if true
+      allow write: if isAdmin()
+    }
+
+    // ==========================================================
+    // إعدادات الموقع: شريط الإعلان + قمة الجولة (لكل سيرفر مستند)
+    // ==========================================================
+
+    match /siteSettings/{id} {
+      allow read: if true
+      allow write: if isAdmin()
+    }
+
+    // ==========================================================
+    // المباريات (matches) - القلب الرئيسي
+    // ==========================================================
+
+    match /matches/{id} {
+
+      allow read: if true
+
+      // 1) الأدمن: كامل الصلاحيات (بدون أي قيود أبداً)
+      allow create, update, delete: if isAdmin()
+
+      // 2) المشرف: فقط على سيرفره + 2 تعديلات كحد أقصى
+      allow create: if isSupervisor() && dataServerId() == myServerId()
+
+      allow update: if isSupervisor()
+        && dataServerId() == myServerId()
+        && incomingEditCount() <= 2
+        && currentEditCount() < 2
+
+      allow delete: if isSupervisor()
+        && dataServerId() == myServerId()
+        && currentEditCount() < 2
+
+      // 3) صاحب المملكة: فقط في نتيجته الخاصة
+      allow create, update: if isKingdom()
+        && dataKingdomId() == myKingdomId()
+        && dataServerId() == myServerId()
+    }
+
+    // ==========================================================
+    // مستندات المستخدمين والأدوار
+    // ==========================================================
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin())
+      allow write: if isAdmin()
+    }
+  }
+}

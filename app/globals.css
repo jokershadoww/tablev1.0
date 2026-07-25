@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@700&display=swap");
+
+:root {
+  --font-display: "Amiri", serif;
+  --font-body: "Cairo", sans-serif;
+  --sat: env(safe-area-inset-top);
+  --sar: env(safe-area-inset-right);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: var(--sat);
+    padding-bottom: var(--sab);
+    padding-right: var(--sar);
+    padding-left: var(--sal);
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(224, 168, 62, 0.06), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(179, 67, 47, 0.08), transparent 45%);
+  }
+
+  input, select, textarea, button {
+    font-size: 16px !important;
+  }
+
+  button, a, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(15, 23, 32, 0.5);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(224, 168, 62, 0.35);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(224, 168, 62, 0.55);
+  }
+}
+
+@layer components {
+  .card {
+    background: linear-gradient(180deg, #17222f 0%, #131c27 100%);
+    border: 1px solid rgba(224, 168, 62, 0.18);
+    border-radius: 0.75rem;
+  }
+
+  .input {
+    @apply w-full rounded-lg bg-[#0f1720] border border-slate-700 px-3 py-3 text-base text-slate-100 outline-none focus:border-gold transition;
+    min-height: 48px;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-base font-bold transition disabled:opacity-50 disabled:cursor-not-allowed;
+    min-height: 48px;
+  }
+
+  .btn-gold {
+    @apply btn bg-gold text-ink hover:bg-gold2;
+  }
+
+  .btn-outline {
+    @apply btn border border-slate-600 text-slate-200 hover:border-gold hover:text-gold;
+  }
+
+  .btn-danger {
+    @apply btn bg-blood text-white hover:brightness-110;
+  }
+}
+
+@layer utilities {
+  .safe-p-x {
+    padding-right: var(--sar);
+    padding-left: var(--sal);
+  }
+  .safe-p-b {
+    padding-bottom: var(--sab);
+  }
+  .safe-p-t {
+    padding-top: var(--sat);
+  }
+}
+
+table.standings th, table.standings td {
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+@media (max-width: 640px) {
+  table.standings th,
+  table.standings td {
+    padding: 6px 4px !important;
+  }
+
+  table.standings thead th {
+    font-size: 11px !important;
+  }
+}
+
+.horizontal-scroll-fade {
+  position: relative;
+}
+
+.horizontal-scroll-fade::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  background: linear-gradient(to left, transparent, rgba(19, 28, 39, 0.95));
+  pointer-events: none;
+}
+
+.horizontal-scroll-fade::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  background: linear-gradient(to right, transparent, rgba(19, 28, 39, 0.95));
+  pointer-events: none;
+  z-index: 2;
+}
