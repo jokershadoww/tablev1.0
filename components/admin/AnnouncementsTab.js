@@ -142,6 +142,28 @@ export default function AnnouncementsTab({ servers }) {
 
   return (
     <div className="space-y-3 sm:space-y-4">
+      {/* ====== اختيار السيرفر ====== */}
+      <div className="card p-3 sm:p-4">
+        <label className="mb-1 block text-sm text-slate-400">اختر السيرفر لإدارة إعلاناته</label>
+        <select
+          className="input w-full sm:max-w-xs"
+          value={serverId}
+          onChange={(e) => setServerId(e.target.value)}
+        >
+          {servers.length === 0 && <option value="">لا توجد سيرفرات</option>}
+          {servers.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        {serverId && (
+          <p className="mt-2 text-[11px] text-gold/70">
+            💡 أنت تقوم الآن بتعديل الإعلانات الخاصة بـ: <b>{servers.find(s => s.id === serverId)?.name}</b>
+          </p>
+        )}
+      </div>
+
       {/* ====== شريط الإعلان ====== */}
       <div className="card p-3 sm:p-4">
         <div className="flex items-start sm:items-center justify-between gap-3 pb-3 border-b border-white/10 mb-3 flex-wrap">
@@ -150,7 +172,7 @@ export default function AnnouncementsTab({ servers }) {
             <div>
               <h3 className="font-bold text-slate-100">شريط الإعلان العلوي</h3>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                يظهر في أعلى الصفحة الرئيسية مباشرة تحت شريط التنقل
+                يظهر في أعلى الصفحة الرئيسية لهذا السيرفر فقط
               </p>
             </div>
           </div>
